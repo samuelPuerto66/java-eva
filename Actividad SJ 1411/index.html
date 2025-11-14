@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Runner - Actividad SJ 1411</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background:#f6f8fa }
+    button { margin:6px 0; padding:8px 12px }
+    #output { white-space: pre-wrap; background: #fff; padding: 12px; border: 1px solid #ddd; margin-top: 12px; min-height: 120px }
+    .group{ background:#fff; padding:12px; border:1px solid #ddd; margin-bottom:8px }
+  </style>
+</head>
+<body>
+  <h1>Runner de ejercicios (navegador)</h1>
+
+  <div class="group">
+    <h3>Operaciones sobre "log" (reemplazo de fs)</h3>
+    <button id="btn-create">Crear log</button>
+    <button id="btn-append">Agregar línea</button>
+    <button id="btn-read">Leer log</button>
+    <button id="btn-update">Actualizar log</button>
+    <button id="btn-delete">Eliminar log</button>
+  </div>
+
+  <div class="group">
+    <h3>Aplicación de Estudiantes (Implementación adaptada)</h3>
+    <button id="btn-run-estudiantes">Ejecutar Implementación (localStorage)</button>
+  </div>
+
+  <div class="group">
+    <h3>Ejercicios (.js)</h3>
+    <div id="ejercicios-list"></div>
+  </div>
+
+  <div class="group">
+    <h3>Salida</h3>
+    <div id="output">Salida aparecerá aquí...</div>
+  </div>
+
+  <script type="module">
+    import { createLog, appendLog, readLog, updateLog, deleteLog } from './implementaciones_browser/log_storage.js';
+    import { runImplementacion } from './Implementacion_browser.js';
+    import { runFile } from './browser_runner.js';
+
+    const out = document.getElementById('output');
+    function write(s){ out.textContent += '\n' + s }
+    function clear(){ out.textContent = '' }
+
+    document.getElementById('btn-create').addEventListener('click', () => {
+      clear();
+      const res = createLog();
+      write(res);
+    });
+    document.getElementById('btn-append').addEventListener('click', () => {
+      clear();
+      const res = appendLog('--- Nueva entrada desde navegador: ' + new Date().toLocaleString());
+      write(res);
+    });
+    document.getElementById('btn-read').addEventListener('click', () => {
+      clear();
+      const res = readLog();
+      write(res);
+    });
+    document.getElementById('btn-update').addEventListener('click', () => {
+      clear();
+      const res = updateLog('Registro actualizado desde navegador: ' + new Date().toLocaleString());
+      write(res);
+    });
+    document.getElementById('btn-delete').addEventListener('click', () => {
+      clear();
+      const res = deleteLog();
+      write(res);
+    });
+
+    document.getElementById('btn-run-estudiantes').addEventListener('click', async () => {
+      clear();
+      const res = await runImplementacion();
+      write(res);
+    });
+
+    // Lista de archivos a incluir (todos los .js menos 3.js y sin incluir soporte)
+    const files = [
+      '1.js','2.js','5.js','6.js','7.js','8.js','9.js','10.js','11.js','12.js','13.js','14.js','15.js','16.js','17.js','18.js','19.js','20.js','21.js','22.js','23.js','24.js','25.js','26.js','27.js','28.js','29.js','30.js','31.js','32.js','33.js','34.js','invernadero.js','Implementacion.js','RegistroEstudiante.js','Gestión de Tareas.js','Uso del sistema de Tareas.js','UsoInvernadero.js'
+    ];
+
+    const listContainer = document.getElementById('ejercicios-list');
+    files.forEach(f => {
+      const btn = document.createElement('button');
+      btn.textContent = f;
+      btn.addEventListener('click', async () => {
+        clear();
+        write('Ejecutando ' + f + ' ...');
+        // Mapear archivos Node-only a adaptaciones de navegador
+        if (f === 'Implementacion.js') {
+          const res = await runImplementacion();
+          write(res);
+          return;
+        }
+        if (f === '30.js') {
+          const r = createLog(); write(r); return;
+        }
+        if (f === '31.js') {
+          const r = appendLog('--- Nueva entrada desde botón ' + new Date().toLocaleString()); write(r); return;
+        }
+        if (f === '32.js') {
+          const r = readLog(); write(r); return;
+        }
+        if (f === '33.js') {
+          const r = updateLog('Registro actualizado desde botón ' + new Date().toLocaleString()); write(r); return;
+        }
+        if (f === '34.js') {
+          const r = deleteLog(); write(r); return;
+        }
+
+        // Default: intentar ejecutar con runFile
+        const res = await runFile(f);
+        write(res);
+      });
+      listContainer.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
